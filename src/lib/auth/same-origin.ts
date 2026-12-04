@@ -28,7 +28,8 @@ function isLocalhostHost(host: string): boolean {
 
 export function isSameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin')
-  const host = request.headers.get('host')   // e.g. "app.example.com" or "localhost:3000"
+  // Use X-Forwarded-Host if present (reverse proxy sets this to the real hostname)
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
   if (!origin || !host) return false
 
   let originUrl: URL
@@ -45,7 +46,9 @@ export function isSameOrigin(request: NextRequest): boolean {
   if (originUrl.protocol === 'https:') return true
   if (originUrl.protocol === 'http:' && isLocalhostHost(host)) return true
 
-  // http:// targeting a non-localhost host (e.g. http://app.example.com targeting
-  // https://app.example.com) — reject even though the host strings match
+  // X-Forwarded-Proto: if the proxy says the original request was HTTPS, accept it
+  const forwardedProto = request.headers.get('x-forwarded-proto')
+  if (forwardedProto === 'https') return true
+
   return false
 }
