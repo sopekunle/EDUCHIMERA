@@ -39,7 +39,7 @@ function computeIndexedCount(
 }
 
 /** Mirror of the route's response selection when delete errors */
-function buildDeleteErrorResponse(deleteErr: { code: string; hint?: string }, extractedText: string) {
+function buildDeleteErrorResponse(deleteErr: { code: string; hint?: string }, _extractedText: string) {
   return {
     status: 500,
     body: {

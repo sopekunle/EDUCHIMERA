@@ -38,7 +38,7 @@ describe('pdf-parse v2 API shape', () => {
       destroy: vi.fn().mockResolvedValue(undefined),
     }
 
-    async function simulateRouteExtract(buffer: Buffer) {
+    async function simulateRouteExtract(_buffer: Buffer) {
       let result: { text: string }
       try {
         result = await mockParser.getText()
@@ -61,7 +61,7 @@ describe('pdf-parse v2 API shape', () => {
       destroy: vi.fn().mockResolvedValue(undefined),
     }
 
-    async function simulateRouteExtractWithError(buffer: Buffer) {
+    async function simulateRouteExtractWithError(_buffer: Buffer) {
       try {
         await mockParser.getText()
       } finally {

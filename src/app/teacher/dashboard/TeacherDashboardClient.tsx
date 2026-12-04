@@ -81,7 +81,7 @@ function DeleteModal({
           <div>
             <div className="font-semibold text-slate-100 text-sm">Delete lesson?</div>
             <div className="text-slate-400 text-xs mt-1">
-              <span className="text-slate-200 font-medium">"{title}"</span> and all its
+              <span className="text-slate-200 font-medium">&ldquo;{title}&rdquo;</span> and all its
               questions, assessments, and student attempts will be permanently removed.
               This cannot be undone.
             </div>
