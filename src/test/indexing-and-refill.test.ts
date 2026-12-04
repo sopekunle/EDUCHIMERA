@@ -39,7 +39,7 @@ function computeIndexedCount(
 }
 
 /** Mirror of the route's response selection when delete errors */
-function buildDeleteErrorResponse(deleteErr: { code: string; hint?: string }, _extractedText: string) {
+function buildDeleteErrorResponse(deleteErr: { code: string; hint?: string }) { // eslint-disable-line @typescript-eslint/no-unused-vars
   return {
     status: 500,
     body: {
@@ -70,7 +70,7 @@ describe('process-file: indexing error responses', () => {
   const SAMPLE_TEXT = 'This is sample lesson text extracted from a PDF file for testing.'
 
   it('delete error returns 500 with error_code, no extracted_text in body', () => {
-    const resp = buildDeleteErrorResponse({ code: '23505', hint: 'duplicate key' }, SAMPLE_TEXT)
+    const resp = buildDeleteErrorResponse({ code: '23505', hint: 'duplicate key' })
     expect(resp.status).toBe(500)
     expect(resp.body.error_code).toBe('23505')
     expect(resp.hasExtractedText).toBe(false)

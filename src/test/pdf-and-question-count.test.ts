@@ -38,7 +38,7 @@ describe('pdf-parse v2 API shape', () => {
       destroy: vi.fn().mockResolvedValue(undefined),
     }
 
-    async function simulateRouteExtract(_buffer: Buffer) {
+    async function simulateRouteExtract() {
       let result: { text: string }
       try {
         result = await mockParser.getText()
@@ -48,7 +48,7 @@ describe('pdf-parse v2 API shape', () => {
       return result.text
     }
 
-    return simulateRouteExtract(Buffer.from('%PDF-1.4')).then((text) => {
+    return simulateRouteExtract().then((text) => {
       expect(text).toBe('Extracted text from the PDF document.')
       expect(mockParser.getText).toHaveBeenCalledOnce()
       expect(mockParser.destroy).toHaveBeenCalledOnce()
@@ -61,7 +61,7 @@ describe('pdf-parse v2 API shape', () => {
       destroy: vi.fn().mockResolvedValue(undefined),
     }
 
-    async function simulateRouteExtractWithError(_buffer: Buffer) {
+    async function simulateRouteExtractWithError() {
       try {
         await mockParser.getText()
       } finally {
@@ -69,7 +69,7 @@ describe('pdf-parse v2 API shape', () => {
       }
     }
 
-    await expect(simulateRouteExtractWithError(Buffer.from('%PDF'))).rejects.toThrow('Password protected')
+    await expect(simulateRouteExtractWithError()).rejects.toThrow('Password protected')
     // destroy still called in finally
     expect(mockParser.destroy).toHaveBeenCalledOnce()
   })
