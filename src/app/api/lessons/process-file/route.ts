@@ -331,11 +331,6 @@ export async function POST(request: NextRequest) {
     })
   } catch (err: unknown) {
     console.error('/api/lessons/process-file error:', err)
-    console.error('PDF_PROCESS_DIAGNOSTIC', {
-      name: err instanceof Error ? err.name : typeof err,
-      message: err instanceof Error ? err.message : String(err),
-      stack: err instanceof Error ? err.stack : null,
-    })
     const msg = err instanceof Error ? err.message : 'Server error'
     return NextResponse.json({ error: msg }, { status: 500 })
   }
