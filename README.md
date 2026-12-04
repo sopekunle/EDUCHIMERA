@@ -24,7 +24,7 @@ Built for the **Kiroween 2026 Hackathon** — Frankenstein category.
 
 ## Live demo
 
-**[https://educhimera-private.netlify.app](https://educhimera-private.netlify.app)**
+**[https://educhimera.groktech.work.gd](https://educhimera.groktech.work.gd)**
 
 | Role | Email | Password |
 |---|---|---|
