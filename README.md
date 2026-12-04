@@ -22,6 +22,17 @@ Built for the **Kiroween 2026 Hackathon** — Frankenstein category.
 
 ---
 
+## Live demo
+
+**[https://educhimera-private.netlify.app](https://educhimera-private.netlify.app)**
+
+| Role | Email | Password |
+|---|---|---|
+| Teacher | `teacher@educhimera.demo` | `Demo1234!` |
+| Student | `student@educhimera.demo` | `Demo1234!` |
+
+---
+
 ## Demo accounts
 
 | Role | Email | Password |
@@ -71,11 +82,15 @@ Find these in your Supabase project: **Dashboard → Settings → API**.
 > Keep it out of any `NEXT_PUBLIC_` variable, client component, screenshot, Git commit, or chat message.
 > It belongs only in `.env.local` locally and in your host's server-side environment variables on deployment.
 
-#### AI variables (optional)
+#### AI variables
 
-**Live AI question generation requires both Supabase AND AI credentials.** The app always uses Supabase for authentication, all data storage, and file storage. `NEXT_PUBLIC_DEMO_MODE` is defined in `.env.example` but not implemented in code — the app does not support running without Supabase credentials.
+AI provider credentials are configured through the app's **Admin UI** at `/admin/ai` (teacher account with admin role required). The admin panel stores credentials encrypted in the database using `AI_CONFIG_ENCRYPTION_KEY`.
 
-To enable live AI question generation (beyond the seeded demo questions), add:
+| Variable | Purpose |
+|---|---|
+| `AI_CONFIG_ENCRYPTION_KEY` | **Required.** AES-256-GCM key for encrypting AI credentials in the database. Generate with: `openssl rand -hex 32` |
+
+The following variables are **optional fallbacks** used only if no active admin AI config exists in the database:
 
 | Variable | Value |
 |---|---|
@@ -83,8 +98,6 @@ To enable live AI question generation (beyond the seeded demo questions), add:
 | `AI_BASE_URL` | Base URL of any OpenAI-compatible endpoint |
 | `AI_API_KEY` | Your API key — **server-only, never `NEXT_PUBLIC_`** |
 | `AI_MODEL` | Model name, e.g. `gpt-4o-mini` |
-
-> ⚠ **`AI_API_KEY` is server-only.** Same rule as the service-role key — never expose it to the browser or commit it.
 
 ### 3. Set up Supabase
 
@@ -100,6 +113,12 @@ To enable live AI question generation (beyond the seeded demo questions), add:
 -- 3. Paste the contents of supabase/migrations/003_secure_role_assignment.sql
 -- 4. Paste the contents of supabase/migrations/004_fix_profiles_rls.sql
 -- 5. Paste the contents of supabase/migrations/005_fix_rls_recursion.sql
+-- 6. Paste the contents of supabase/migrations/006_atomic_quiz_submit.sql
+-- 7. Paste the contents of supabase/migrations/007_ai_provider_admin.sql
+-- 8. Paste the contents of supabase/migrations/008_fix_source_chunk_fk.sql
+-- 9. Paste the contents of supabase/migrations/009_lesson_active_file.sql
+-- 10. Paste the contents of supabase/migrations/010_question_versioning.sql
+-- 11. Paste the contents of supabase/migrations/011_attempt_question_versioning.sql
 ```
 
 **Create the demo auth accounts** in Supabase Dashboard → Authentication → Users:
@@ -194,6 +213,33 @@ npm run typecheck
 - Targeted revision question generation (re-generating questions for weak concepts) is planned but not in this MVP
 - No public self-registration flow (use the seeded demo accounts)
 - `NEXT_PUBLIC_DEMO_MODE` variable exists in `.env.example` but is not read by any code — no-credentials demo mode is not implemented
+
+---
+
+## Kiro usage (Kiroween 2026)
+
+Built end-to-end using **Kiro** — an AI-powered IDE — over a 72-hour hackathon sprint.
+
+### How Kiro was used
+
+- **Spec-driven development** — the entire product was designed in `.kiro/specs/educhimera-mvp/` before a line of code was written. Requirements, component design, and task breakdown all lived there.
+- **Steering documents** — `.kiro/steering/` shaped every code decision: `product.md` defined the educational mission, `technical.md` enforced Next.js 14 App Router + Supabase patterns, `security.md` mandated RLS, server-only keys, and no client-side secrets.
+- **Agent hooks** — `.kiro/hooks/quality-check.json` ran typecheck + full test suite automatically on every save, catching regressions before they accumulated.
+- **Agentic implementation** — Kiro's agent wrote migrations, API routes, RLS policies, React components, and tests iteratively. The agent fixed its own bugs using test output and type errors as feedback loops.
+- **MCP integration** — Supabase MCP server (`com.supabase/mcp`) connected Kiro directly to the live database to run migrations, verify schema, and check RLS policies without leaving the IDE.
+- **Multi-session orchestration** — Kiro Crew managed context across 15+ sessions over the hackathon, maintaining a shared memory of decisions, bugs fixed, and outstanding work.
+
+### Kiro artifacts in this repository
+
+| Path | Contents |
+|---|---|
+| `.kiro/specs/educhimera-mvp/requirements.md` | Full product requirements |
+| `.kiro/specs/educhimera-mvp/design.md` | Component and data model design |
+| `.kiro/specs/educhimera-mvp/tasks.md` | Implementation task breakdown with status |
+| `.kiro/steering/product.md` | Product mission and constraints |
+| `.kiro/steering/technical.md` | Technical stack rules and patterns |
+| `.kiro/steering/security.md` | Security requirements and policy |
+| `.kiro/hooks/quality-check.json` | Pre-save quality gate hook |
 
 ---
 

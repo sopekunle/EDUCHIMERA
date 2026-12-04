@@ -38,7 +38,6 @@ supabase/.temp/
 
 # hermes / kiro crew
 .hermes/
-.kiro/
 
 # typescript
 *.tsbuildinfo

@@ -1,0 +1,14 @@
+{
+  "hooks": [
+    {
+      "name": "quality-check",
+      "description": "Runs TypeScript type-check and Vitest unit tests on demand. Trigger manually before publishing a lesson or committing.",
+      "trigger": "manual",
+      "commands": [
+        "npm run typecheck",
+        "npm test"
+      ],
+      "workingDirectory": "."
+    }
+  ]
+}
