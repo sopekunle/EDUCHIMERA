@@ -82,13 +82,19 @@ export async function POST(request: NextRequest) {
         ;(globalThis as any).Path2D = class Path2D {}
       }
       const buffer = Buffer.from(await fileData.arrayBuffer())
-      // Netlify bundles node_modules but strips pdfjs-dist's worker .mjs by default.
-      // Resolve the worker path explicitly and hand it to PDFParse before first use
-      // so pdfjs does not try to locate it on its own.
-      const { createRequire } = await import('node:module')
+      // Use __non_webpack_require__ to bypass Next.js's webpack bundler and call
+      // Node's real require.resolve — needed so Netlify Lambda can find the
+      // pdfjs worker .mjs at /var/task/node_modules/... at runtime.
+      // Both pdf-parse and pdfjs-dist are in serverComponentsExternalPackages so
+      // webpack never bundles them, but createRequire from node:module is still
+      // mangled. __non_webpack_require__ is webpack's official native-require escape hatch.
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      const nativeRequire = (typeof __non_webpack_require__ !== 'undefined'
+        ? __non_webpack_require__
+        : require) as NodeRequire
+      /* eslint-enable @typescript-eslint/no-explicit-any */
       const { pathToFileURL } = await import('node:url')
-      const req = createRequire(process.cwd() + '/package.json')
-      const workerPath = req.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs')
+      const workerPath = nativeRequire.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs')
       const { PDFParse } = await import('pdf-parse')
       PDFParse.setWorker(pathToFileURL(workerPath).href)
       const parser = new PDFParse({ data: buffer })
@@ -325,6 +331,11 @@ export async function POST(request: NextRequest) {
     })
   } catch (err: unknown) {
     console.error('/api/lessons/process-file error:', err)
+    console.error('PDF_PROCESS_DIAGNOSTIC', {
+      name: err instanceof Error ? err.name : typeof err,
+      message: err instanceof Error ? err.message : String(err),
+      stack: err instanceof Error ? err.stack : null,
+    })
     const msg = err instanceof Error ? err.message : 'Server error'
     return NextResponse.json({ error: msg }, { status: 500 })
   }
