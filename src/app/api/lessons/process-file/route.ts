@@ -70,6 +70,20 @@ export async function POST(request: NextRequest) {
       // derivedType === 'application/pdf'
       // pdf-parse v2 exports a PDFParse class, not a callable function.
       // new PDFParse({ data: buffer }) → parser.getText() → parser.destroy()
+      //
+      // Netlify's Node runtime lacks browser globals (DOMMatrix, Path2D, etc.)
+      // that pdf-parse/pdfjs-dist expects. Polyfill the missing globals before
+      // importing so the library initialises without throwing.
+      if (typeof globalThis.DOMMatrix === 'undefined') {
+        // Minimal stub — pdf-parse only needs the constructor to exist for
+        // internal feature detection; it does not call any methods on it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(globalThis as any).DOMMatrix = class DOMMatrix {}
+      }
+      if (typeof globalThis.Path2D === 'undefined') {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(globalThis as any).Path2D = class Path2D {}
+      }
       const { PDFParse } = await import('pdf-parse')
       const buffer = Buffer.from(await fileData.arrayBuffer())
       const parser = new PDFParse({ data: buffer })
