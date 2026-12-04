@@ -27,9 +27,18 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env.local
+.env
+
+# supabase local
+supabase/.temp/
 
 # vercel
 .vercel
+
+# hermes / kiro crew
+.hermes/
+.kiro/
 
 # typescript
 *.tsbuildinfo
