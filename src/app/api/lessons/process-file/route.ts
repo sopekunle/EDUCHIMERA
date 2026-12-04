@@ -84,7 +84,15 @@ export async function POST(request: NextRequest) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ;(globalThis as any).Path2D = class Path2D {}
       }
+      // Netlify bundles the pdfjs-dist main file but strips the worker .mjs.
+      // Resolve it explicitly so pdfjs uses the bundled copy, then point
+      // pdf-parse at it before instantiation.
+      const { createRequire } = await import('node:module')
+      const { pathToFileURL } = await import('node:url')
+      const req = createRequire(process.cwd() + '/package.json')
+      const workerPath = req.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs')
       const { PDFParse } = await import('pdf-parse')
+      PDFParse.setWorker(pathToFileURL(workerPath).href)
       const buffer = Buffer.from(await fileData.arrayBuffer())
       const parser = new PDFParse({ data: buffer })
       let pdfResult: { text: string }
