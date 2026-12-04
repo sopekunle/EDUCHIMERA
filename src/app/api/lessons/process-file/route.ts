@@ -71,12 +71,8 @@ export async function POST(request: NextRequest) {
       // pdf-parse v2 exports a PDFParse class, not a callable function.
       // new PDFParse({ data: buffer }) → parser.getText() → parser.destroy()
       //
-      // Netlify's Node runtime lacks browser globals (DOMMatrix, Path2D, etc.)
-      // that pdf-parse/pdfjs-dist expects. Polyfill the missing globals before
-      // importing so the library initialises without throwing.
-      // disableWorker: true runs pdfjs synchronously in the main thread.
-      // This avoids the worker .mjs file that Netlify's Lambda strips from the bundle.
-      // DOMMatrix / Path2D stubs guard against any residual browser-global checks.
+      // Netlify's Node runtime lacks browser globals (DOMMatrix, Path2D) that
+      // pdfjs-dist checks at load time. Stub them before importing.
       if (typeof globalThis.DOMMatrix === 'undefined') {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ;(globalThis as any).DOMMatrix = class DOMMatrix {}
@@ -86,11 +82,16 @@ export async function POST(request: NextRequest) {
         ;(globalThis as any).Path2D = class Path2D {}
       }
       const buffer = Buffer.from(await fileData.arrayBuffer())
+      // Netlify bundles node_modules but strips pdfjs-dist's worker .mjs by default.
+      // Resolve the worker path explicitly and hand it to PDFParse before first use
+      // so pdfjs does not try to locate it on its own.
+      const { createRequire } = await import('node:module')
+      const { pathToFileURL } = await import('node:url')
+      const req = createRequire(process.cwd() + '/package.json')
+      const workerPath = req.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs')
       const { PDFParse } = await import('pdf-parse')
-      // Pass data + disableWorker in the constructor — no setWorker call needed.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const parser = new PDFParse({ data: buffer, disableWorker: true } as any)
+      PDFParse.setWorker(pathToFileURL(workerPath).href)
+      const parser = new PDFParse({ data: buffer })
       let pdfResult: { text: string }
       try {
         pdfResult = await parser.getText()
