@@ -89,8 +89,8 @@ export async function POST(request: NextRequest) {
       const { PDFParse } = await import('pdf-parse')
       // Pass data + disableWorker in the constructor — no setWorker call needed.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const parser = new PDFParse({ data: buffer, disableWorker: true } as any)
-      const parser = new PDFParse({ data: buffer })
       let pdfResult: { text: string }
       try {
         pdfResult = await parser.getText()
